@@ -2,9 +2,24 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isValidCategorySlug } from '@/lib/seo/categories';
 import { authCookieOptions } from '@/lib/supabase/cookies-options';
+import { applySecurityHeaders } from '@/lib/security-headers';
 
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
+
+  // Redirect apex -> www con security headers incluidos.
+  // El redirect a nivel de dominio de Vercel no permite agregar headers, y una
+  // respuesta 308 sin Content-Security-Policy hace que scanners como Aikido
+  // marquen el sitio. Este redirect sale de la app y lleva todos los headers.
+  const hostHeader = request.headers.get('host') ?? request.nextUrl.host;
+  const hostname = hostHeader.split(':')[0];
+  if (hostname === 'petshophuellitas.com') {
+    const url = request.nextUrl.clone();
+    url.protocol = 'https:';
+    url.hostname = 'www.petshophuellitas.com';
+    url.port = '';
+    return applySecurityHeaders(NextResponse.redirect(url, 308));
+  }
 
   // CSRF protection for state-changing API routes
   // Allows same-origin requests (Origin matches) or requests with X-Requested-With header
@@ -37,6 +52,18 @@ export async function proxy(request: NextRequest) {
       url.search = '';
       return NextResponse.redirect(url, 308);
     }
+  }
+
+  // Solo las rutas que usan sesión/cookies necesitan pasar por Supabase.
+  // El resto de las páginas sale directo para no agregarles latencia.
+  const needsSupabase =
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/perfil') ||
+    pathname.startsWith('/api') ||
+    pathname === '/productos' ||
+    pathname === '/mascotas/nuevo';
+  if (!needsSupabase) {
+    return NextResponse.next();
   }
 
   let supabaseResponse = NextResponse.next({ request });
@@ -109,5 +136,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/perfil/:path*', '/productos', '/mascotas/nuevo', '/api/:path*'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 };
