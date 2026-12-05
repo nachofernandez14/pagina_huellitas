@@ -35,7 +35,7 @@ export const securityHeaders: SecurityHeader[] = [
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https://*.supabase.co https://http2.mlstatic.com https://challenges.cloudflare.com",
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mercadopago.com",
-      "frame-src https://www.mercadopago.com.ar https://www.mercadopago.com https://challenges.cloudflare.com",
+      "frame-src https://www.mercadopago.com.ar https://www.mercadopago.com https://challenges.cloudflare.com https://maps.google.com https://www.google.com",
       "base-uri 'self'",
       "form-action 'self'",
     ].join('; '),

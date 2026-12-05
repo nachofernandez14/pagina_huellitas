@@ -118,7 +118,16 @@
 }
 
 @media (max-width: 600px) {
-  .carousel { height: 300px; }
-  .content { bottom: 18%; left: 5%; max-width: 85%; }
-  .arrow { width: 36px; height: 36px; }
+  .carousel { height: 420px; }
+  .overlay {
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.75) 0%,
+      rgba(0, 0, 0, 0.2) 55%,
+      rgba(0, 0, 0, 0.05) 100%
+    );
+  }
+  .content { bottom: 10%; left: 5%; right: 5%; max-width: none; }
+  .title { font-size: 1.6rem; }
+  .arrow { display: none; }
 }

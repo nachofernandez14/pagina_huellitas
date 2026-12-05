@@ -64,7 +64,7 @@ export default function CarritoPage() {
                 </div>
                 <div className={styles.info}>
                   <p className={styles.nombre}>{item.nombre}</p>
-                  {item.kg && <p className={styles.kg}>{item.kg} kg</p>}
+                  {item.kg && <p className={styles.kg}>{item.kg}</p>}
                   <p className={styles.price}>{formatPrice(item.precio)}</p>
                 </div>
                 <div className={styles.itemActions}>

@@ -1,9 +1,11 @@
+import { Suspense } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getProductBySlugOrId, getProductSiblings, getProducts } from '@/lib/products';
 import { absoluteUrl } from '@/lib/seo/site';
+import { getDiscountPercent, getKgValue } from '@/lib/pricing';
 import { categoryPath, isValidCategorySlug } from '@/lib/seo/categories';
 import AddToCartButton from './AddToCartButton';
 import ProductCard from '@/components/products/ProductCard';
@@ -86,7 +88,15 @@ function toJsonLd(data: unknown): string {
     .replace(/>/g, '\\u003e');
 }
 
-export default async function ProductDetailPage({ params }: Props) {
+export default function ProductDetailPage({ params }: Props) {
+  return (
+    <Suspense fallback={null}>
+      <ProductDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductDetailContent({ params }: Props) {
   const { slug } = await params;
   const product = await getProductBySlugOrId(slug);
   if (!product) notFound();
@@ -111,10 +121,11 @@ export default async function ProductDetailPage({ params }: Props) {
     product.descuento > 0 &&
     product.descuento < (product.precio ?? Infinity);
 
-  const displayPrice = hasDiscount ? product.descuento! : product.precio;
+  const rawDisplayPrice = hasDiscount ? product.descuento! : product.precio;
+  const displayPrice = rawDisplayPrice != null && rawDisplayPrice > 0 ? rawDisplayPrice : null;
 
   // Precio por kg (unidad de medida) — Ley 24.240 / Res. SC 100-1998: obligatorio para ventas al por menor.
-  const kgValue = parseFloat(product.kg ?? '') || 0;
+  const kgValue = getKgValue(product.kg);
   const pricePerKg = displayPrice != null && kgValue > 0 ? displayPrice / kgValue : null;
 
   // Precio sin impuestos nacionales (IVA 21% incluido en el precio final) — Res. 24/2024 SC.
@@ -255,7 +266,7 @@ export default async function ProductDetailPage({ params }: Props) {
               <span className={styles.promoBadge}>{product.promo_label}</span>
             )}
             {!product.promo_label && hasDiscount && (
-              <span className={styles.discountBadge}>Oferta</span>
+              <span className={styles.discountBadge}>-{getDiscountPercent(product.precio, product.descuento)}% OFF</span>
             )}
             {product.kg_regalo && (
               <div className={styles.giftBanner}>
@@ -269,7 +280,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
           {/* ── Info ── */}
           <div className={styles.infoPanel}>
-            <h1 className={styles.nombre}>{product.nombre}</h1>
+            <h1 className={styles.nombre}>{product.kg ? `${product.nombre} ${product.kg}` : product.nombre}</h1>
             {categoryLabel[product.categoria] && (
               <span className={styles.catLabel}>{categoryLabel[product.categoria]}</span>
             )}
@@ -280,7 +291,12 @@ export default async function ProductDetailPage({ params }: Props) {
                 <span className={styles.priceOriginal}>{formatPrice(product.precio)}</span>
               )}
               {displayPrice != null ? (
-                <span className={styles.price}>{formatPrice(displayPrice)}</span>
+                <>
+                  <span className={styles.price}>{formatPrice(displayPrice)}</span>
+                  {hasDiscount && (
+                    <span className={styles.percentTag}>-{getDiscountPercent(product.precio, product.descuento)}%</span>
+                  )}
+                </>
               ) : (
                 <span className={styles.noPrice}>Consultar precio</span>
               )}

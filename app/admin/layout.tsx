@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import AdminSidebar from '@/components/admin/AdminSidebar';
+import NuevoPedidoAlert from '@/components/admin/NuevoPedidoAlert';
 import { requireAdmin } from '@/lib/auth';
 import styles from './layout.module.css';
 
@@ -14,6 +15,7 @@ async function AdminAuthGate({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={styles.shell}>
+      <NuevoPedidoAlert />
       <Suspense fallback={null}>
         <AdminSidebar />
       </Suspense>

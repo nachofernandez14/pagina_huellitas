@@ -47,6 +47,6 @@ export const FAQ_ITEMS = [
   {
     question: '¿Dónde está la tienda física Huellitas Petshop?',
     answer:
-      'Estamos en Rodeo de la Cruz, Mendoza, Argentina. Podés visitarnos en horario de atención o coordinar retiro de tu pedido online.',
+      'Estamos en Av. Bandera de los Andes 10572, Guaymallén, Mendoza, Argentina (Rodeo de la Cruz). Podés visitarnos en horario de atención o coordinar retiro de tu pedido online.',
   },
 ] as const;

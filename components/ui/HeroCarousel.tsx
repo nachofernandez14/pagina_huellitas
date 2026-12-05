@@ -16,21 +16,21 @@ interface Slide {
 const SLIDES: Slide[] = [
   {
     src: '/images/c1.png',
-    alt: 'Huellitas Petshop',
+    alt: 'Perro y gato felices con productos de Huellitas Petshop',
     title: 'Bienvenidos a Huellitas',
     subtitle: 'Todo para tu mascota en un solo lugar',
     cta: { label: 'Ver productos', href: '/productos' },
   },
   {
     src: '/images/c3.png',
-    alt: 'Huellitas Petshop interior',
+    alt: 'Interior de Huellitas Petshop con alimentos premium para mascotas',
     title: 'Alimentos premium',
     subtitle: 'Las mejores marcas al mejor precio',
     cta: { label: 'Ver alimentos', href: '/categoria/perros' },
   },
   {
     src: '/images/c2.png',
-    alt: 'Accesorios Huellitas',
+    alt: 'Accesorios para mascotas de Huellitas Petshop',
     title: 'Accesorios y más',
     subtitle: 'Todo lo que tu mascota necesita',
     cta: { label: 'Ver accesorios', href: '/categoria/accesorios' },
@@ -72,7 +72,7 @@ export default function HeroCarousel() {
           />
           <div className={styles.overlay} />
           <div className={styles.content}>
-            <h1 className={styles.title}>{slide.title}</h1>
+            <h2 className={styles.title}>{slide.title}</h2>
             <p className={styles.subtitle}>{slide.subtitle}</p>
             <Link
               href={slide.cta.href}

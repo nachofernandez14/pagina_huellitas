@@ -10,6 +10,7 @@ import Ticker from '@/components/ui/Ticker';
 import PromoBanner from '@/components/ui/PromoBanner';
 import styles from './page.module.css';
 import MarcasSection from '@/components/ui/MarcasSection';
+import UbicacionSection from '@/components/ui/UbicacionSection';
 import { Truck, ShieldCheck, Star, MessageCircle, Flame } from 'lucide-react';
 import { absoluteUrl, getSiteUrl } from '@/lib/seo/site';
 import { categoryPath, type CategorySlug } from '@/lib/seo/categories';
@@ -66,11 +67,11 @@ const JSONLD_LOCAL_BUSINESS = {
   email: 'petshophuellitas65@gmail.com',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Rodeo de la Cruz',
-    addressLocality: 'Mendoza',
+    streetAddress: 'Av. Bandera de los Andes 10572',
+    addressLocality: 'Guaymallén',
     addressRegion: 'Mendoza',
     addressCountry: 'AR',
-    postalCode: '5500',
+    postalCode: 'M5525',
   },
   geo: {
     '@type': 'GeoCoordinates',
@@ -261,6 +262,8 @@ export default async function HomePage() {
       </section>
 
       <MarcasSection />
+
+      <UbicacionSection />
 
       <section className={styles.sectionLostPets}>
         <div className="container">

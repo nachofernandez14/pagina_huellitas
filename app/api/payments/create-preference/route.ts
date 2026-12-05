@@ -9,6 +9,7 @@ import { recordOrderEvent, getRequestContext } from '@/lib/evidence';
 import { verifyCheckoutToken } from '@/lib/checkout-verification';
 import { validateMendozaPhone, PHONE_ERROR_MESSAGE } from '@/lib/validation/phone';
 import type { CartItem, GuestCheckoutData } from '@/types';
+import { calcItemSubtotal, getEffectivePrice } from '@/lib/pricing';
 
 function generateCancelToken(orderId: string, preferenceId: string): string {
   const secret = process.env.CLAVE_SECRETA ?? 'cancel-token-fallback';
@@ -121,7 +122,7 @@ export async function POST(req: NextRequest) {
     const productIds = items.map((i) => i.id);
     const { data: dbProducts, error: dbError } = await supabase
       .from('products')
-      .select('id, precio, activo')
+      .select('id, precio, descuento, promo_label, activo')
       .in('id', productIds);
 
     if (dbError || !dbProducts) {
@@ -138,10 +139,17 @@ export async function POST(req: NextRequest) {
       if (dbProduct.precio === null || dbProduct.precio === undefined) {
         throw new Error(`El producto "${item.nombre}" no tiene precio configurado.`);
       }
-      return { ...item, precio: Number(dbProduct.precio) };
+      return {
+        ...item,
+        precio: getEffectivePrice(dbProduct.precio, dbProduct.descuento),
+        promo_label: dbProduct.promo_label,
+      };
     });
 
-    const verifiedTotal = verifiedItems.reduce((sum, i) => sum + i.precio * i.quantity, 0);
+    const verifiedTotal = verifiedItems.reduce(
+      (sum, i) => sum + calcItemSubtotal(i.precio, i.quantity, i.promo_label),
+      0,
+    );
     // ────────────────────────────────────────────────────────────────────────
 
     // ── Validate promo code server-side ─────────────────────────────────────

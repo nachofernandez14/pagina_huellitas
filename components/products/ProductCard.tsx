@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import type { Product } from '@/types';
 import { productUrl } from '@/lib/slug';
+import { getDiscountPercent, getEffectivePrice, getKgValue, hasDiscount } from '@/lib/pricing';
 import styles from './ProductCard.module.css';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
   /** All products in the group (same nombre). If provided and length > 1, shows "Ver opciones" instead of add-to-cart. */
   groupProducts?: Product[];
   imageSizes?: string;
+  priority?: boolean;
 }
 
 const GRID_IMAGE_SIZES = '(max-width: 375px) calc(100vw - 40px), (max-width: 551px) calc((100vw - 56px) / 2), (max-width: 727px) calc((100vw - 72px) / 3), (max-width: 768px) calc((100vw - 88px) / 4), (max-width: 991px) calc((100vw - 88px) / 3), (max-width: 1199px) calc((100vw - 112px) / 4), 272px';
@@ -26,17 +28,33 @@ function formatPrice(n: number | null): string {
   }).format(n);
 }
 
-export default function ProductCard({ product, groupProducts, imageSizes }: Props) {
+export default function ProductCard({ product, groupProducts, imageSizes, priority }: Props) {
   const { addItem } = useCart();
 
   const productHref = productUrl(product.slug, product.id);
 
-  // Build kg labels: from group if provided, otherwise from the single product
-  const allKgs: string[] = groupProducts
-    ? groupProducts.map((p) => p.kg).filter((k): k is string => !!k)
-    : product.kg ? [product.kg] : [];
-
   const isGroup = !!groupProducts && groupProducts.length > 1;
+  const variants = isGroup ? groupProducts! : [product];
+
+  const discounted = hasDiscount(product.precio, product.descuento);
+  const percent = getDiscountPercent(product.precio, product.descuento);
+  const rawPrice = getEffectivePrice(product.precio, product.descuento);
+  const price = rawPrice > 0 ? rawPrice : null;
+
+  let bestId: string | null = null;
+  let bestPerKg = Infinity;
+  if (isGroup) {
+    for (const v of variants) {
+      const kg = getKgValue(v.kg);
+      if (kg > 0 && v.precio != null) {
+        const perKg = getEffectivePrice(v.precio, v.descuento) / kg;
+        if (perKg < bestPerKg) {
+          bestPerKg = perKg;
+          bestId = v.id;
+        }
+      }
+    }
+  }
 
   const imageSrc = product.imagen
     ? product.imagen.startsWith('http')
@@ -50,6 +68,9 @@ export default function ProductCard({ product, groupProducts, imageSizes }: Prop
   // Improved alt text for SEO
   const altText = `${product.nombre}${product.kg ? ` ${product.kg}` : ''} - ${product.categoria} - Petshop Huellitas Mendoza`;
 
+  const outOfStock = product.stock === 0;
+  const noPrice = price === null;
+
   return (
     <article className={`card ${styles.card}`}>
       <Link href={productHref} className={styles.imgWrap}>
@@ -59,7 +80,8 @@ export default function ProductCard({ product, groupProducts, imageSizes }: Prop
           fill
           sizes={imageSizes ?? GRID_IMAGE_SIZES}
           className={styles.img}
-          loading="lazy"
+          priority={priority}
+          loading={priority ? undefined : 'lazy'}
           unoptimized={imgFailed}
           onError={() => {
             if (!imgFailed) {
@@ -68,14 +90,9 @@ export default function ProductCard({ product, groupProducts, imageSizes }: Prop
             }
           }}
         />
-        <span className={`badge badge-green ${styles.catBadge}`}>
-          {product.categoria}
-        </span>
+        {discounted && <span className={styles.discountBadge}>-{percent}% OFF</span>}
         {product.promo_label && (
           <span className={styles.promoBadge}>{product.promo_label}</span>
-        )}
-        {!product.promo_label && product.descuento != null && product.descuento > 0 && product.descuento < (product.precio ?? Infinity) && (
-          <span className={styles.discountBadge}>Oferta</span>
         )}
         {product.kg_regalo && (
           <div className={styles.giftBanner}>
@@ -88,22 +105,41 @@ export default function ProductCard({ product, groupProducts, imageSizes }: Prop
       </Link>
 
       <div className={styles.body}>
+        <span className={styles.categoria}>{product.categoria}</span>
         <Link href={productHref}>
           <h3 className={styles.nombre}>{product.nombre}</h3>
         </Link>
-        {allKgs.length > 0 && (
-          <p className={styles.kg}>{allKgs.join(' / ')}</p>
+
+        {variants.some((v) => v.kg) && (
+          <div className={styles.chips}>
+            {variants.filter((v) => v.kg).map((v) => (
+              <span
+                key={v.id}
+                className={`${styles.chip} ${v.id === product.id && !isGroup ? styles.chipActive : ''} ${v.stock === 0 ? styles.chipOut : ''}`}
+              >
+                {v.kg}
+                {v.id === bestId && <span className={styles.bestTag}>Mejor $/kg</span>}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className={styles.priceBlock}>
+          {discounted && <span className={styles.priceOriginal}>{formatPrice(product.precio)}</span>}
+          <span className={styles.price}>{formatPrice(price)}</span>
+        </div>
+
+        {!isGroup && (
+          <p className={outOfStock ? styles.stockOut : product.stock <= 10 ? styles.stockLow : styles.stockOk}>
+            {outOfStock
+              ? 'Sin stock'
+              : product.stock <= 10
+                ? `Quedan ${product.stock} unidad${product.stock === 1 ? '' : 'es'}`
+                : 'En stock'}
+          </p>
         )}
 
         <div className={styles.footer}>
-          <div className={styles.priceBlock}>
-            {product.descuento != null && product.descuento > 0 && product.descuento < (product.precio ?? Infinity) && (
-              <span className={styles.priceOriginal}>{formatPrice(product.precio)}</span>
-            )}
-            <span className={styles.price}>
-              {formatPrice(product.descuento != null && product.descuento > 0 && product.descuento < (product.precio ?? Infinity) ? product.descuento : product.precio)}
-            </span>
-          </div>
           {isGroup ? (
             <Link href={productHref} className={`btn btn-primary ${styles.addBtn}`}>
               Ver opciones
@@ -112,11 +148,13 @@ export default function ProductCard({ product, groupProducts, imageSizes }: Prop
             <button
               className={`btn btn-primary ${styles.addBtn}`}
               onClick={() => addItem(product)}
-              disabled={product.stock === 0}
-              aria-label={product.stock === 0 ? 'Sin stock' : 'Agregar al carrito'}
+              disabled={outOfStock || noPrice}
+              aria-label={outOfStock ? 'Agotado' : noPrice ? 'Consultar precio' : 'Agregar al carrito'}
             >
-              {product.stock === 0 ? (
-                'Sin stock'
+              {outOfStock ? (
+                'Agotado'
+              ) : noPrice ? (
+                'Consultar precio'
               ) : (
                 <>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -124,7 +162,7 @@ export default function ProductCard({ product, groupProducts, imageSizes }: Prop
                     <path d="M3 6h18" />
                     <path d="M16 10a4 4 0 0 1-8 0" />
                   </svg>
-                  <span className={styles.addBtnLabel}>Carrito</span>
+                  Agregar al carrito
                 </>
               )}
             </button>

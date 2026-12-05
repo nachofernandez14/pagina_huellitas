@@ -9,30 +9,9 @@ import React, {
   useRef,
 } from 'react';
 import type { CartContextValue, CartItem, Product } from '@/types';
+import { calcItemSubtotal, getEffectivePrice } from '@/lib/pricing';
 
-/**
- * Parses an "NxM" promo label (e.g. "5x4", "3x2") and returns the
- * correct subtotal for a given quantity: groups of N are charged as M.
- */
-export function calcItemSubtotal(
-  precio: number,
-  quantity: number,
-  promo_label?: string | null,
-): number {
-  if (promo_label) {
-    const m = promo_label.match(/^(\d+)[xX](\d+)$/);
-    if (m) {
-      const buy = parseInt(m[1], 10);
-      const pay = parseInt(m[2], 10);
-      if (pay < buy && buy > 0) {
-        const groups = Math.floor(quantity / buy);
-        const remainder = quantity % buy;
-        return (groups * pay + remainder) * precio;
-      }
-    }
-  }
-  return precio * quantity;
-}
+export { calcItemSubtotal };
 
 // ── State & Reducer ───────────────────────────────────────────
 
@@ -45,7 +24,16 @@ type CartAction =
   | { type: 'REMOVE_ITEM'; productId: string }
   | { type: 'UPDATE_QUANTITY'; productId: string; quantity: number }
   | { type: 'CLEAR' }
-  | { type: 'HYDRATE'; items: CartItem[] };
+  | { type: 'HYDRATE'; items: CartItem[] }
+  | { type: 'REFRESH_PRICES'; products: RefreshedPrice[] };
+
+interface RefreshedPrice {
+  id: string;
+  precio: number | null;
+  descuento: number | null;
+  promo_label: string | null;
+  activo: boolean;
+}
 
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
@@ -62,7 +50,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         id: action.product.id,
         nombre: action.product.nombre,
         categoria: action.product.categoria,
-        precio: action.product.precio ?? 0,
+        precio: getEffectivePrice(action.product.precio, action.product.descuento),
         kg: action.product.kg,
         imagen: action.product.imagen,
         quantity: 1,
@@ -86,6 +74,25 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       return { items: [] };
     case 'HYDRATE':
       return { items: action.items };
+    case 'REFRESH_PRICES': {
+      const byId = new Map(action.products.map((p) => [p.id, p]));
+      return {
+        items: state.items
+          .filter((i) => {
+            const p = byId.get(i.id);
+            return !p || p.activo;
+          })
+          .map((i) => {
+            const p = byId.get(i.id);
+            if (!p) return i;
+            return {
+              ...i,
+              precio: getEffectivePrice(p.precio, p.descuento),
+              promo_label: p.promo_label,
+            };
+          }),
+      };
+    }
     default:
       return state;
   }
@@ -109,6 +116,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (stored) {
         const items: CartItem[] = JSON.parse(stored);
         dispatch({ type: 'HYDRATE', items });
+        if (items.length > 0) {
+          fetch('/api/products/prices', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids: items.map((i) => i.id) }),
+          })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data) => {
+              if (data?.products) dispatch({ type: 'REFRESH_PRICES', products: data.products });
+            })
+            .catch(() => {});
+        }
       }
     } catch {
       // Ignore parse errors

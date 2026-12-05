@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PetForm from '@/components/pets/PetForm';
@@ -9,7 +10,15 @@ export const metadata: Metadata = {
   description: 'Publicá un aviso de mascota perdida, encontrada o que busca un nuevo hogar en Mendoza.',
 };
 
-export default async function NuevoAvisoPage() {
+export default function NuevoAvisoPage() {
+  return (
+    <Suspense fallback={null}>
+      <NuevoAvisoContent />
+    </Suspense>
+  );
+}
+
+async function NuevoAvisoContent() {
   const userId = await getCurrentUserId();
 
   if (!userId) {
@@ -22,7 +31,7 @@ export default async function NuevoAvisoPage() {
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
               </svg>
-              <h2 className={styles.authTitle}>Necesitás tener una cuenta</h2>
+              <h1 className={styles.authTitle}>Necesitás tener una cuenta</h1>
               <p className={styles.authDesc}>
                 Para publicar avisos de mascotas perdidas, encontradas o que buscan hogar tenés que iniciar sesión o registrarte. Es rápido y gratis.
               </p>
