@@ -14,7 +14,7 @@ export default function Footer() {
           <div className={styles.brandCol}>
             <Link href="/" className={styles.brandWrap}>
               <Image
-                src="/images/logo_huellitas.png"
+                src="/images/logo_huellitas.webp"
                 alt="Huellitas Petshop Mendoza — alimentos y accesorios para mascotas"
                 width={44}
                 height={44}

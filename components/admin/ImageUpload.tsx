@@ -109,7 +109,6 @@ export default function ImageUpload({ currentImage, onChange, onError }: Props) 
             fill
             sizes="100px"
             style={{ objectFit: 'cover' }}
-            unoptimized={imageSrc.startsWith('http')}
           />
         </div>
       )}

@@ -283,7 +283,6 @@ export default function PetForm() {
                 width={200}
                 height={150}
                 style={{ objectFit: 'cover', borderRadius: 'var(--radius-sm)' }}
-                unoptimized
               />
               <button
                 type="button"

@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   images: {
+    // Las imágenes se sirven tal cual (sin Image Optimization de Vercel) para no
+    // consumir transformaciones del plan gratuito. Las de public/images se
+    // achican con `pnpm optimize-images` y las subidas desde el admin se
+    // achican en /api/admin/upload-image.
+    unoptimized: true,
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       {

@@ -172,7 +172,7 @@ export default function AdminSidebar() {
         {/* Logo */}
         <div className={styles.logoArea}>
           <div className={styles.logoImg}>
-            <Image src="/images/logo_huellitas.png" alt="Huellitas" width={110} height={110} style={{ objectFit: 'contain', width: '100%', height: '100%' }} />
+            <Image src="/images/logo_huellitas.webp" alt="Huellitas" width={110} height={110} style={{ objectFit: 'contain', width: '100%', height: '100%' }} />
           </div>
           <span className={styles.adminBadge}>Panel Admin</span>
         </div>

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     description: 'Alimentos premium para perros, gatos y cachorros. Granos al por mayor y accesorios. Envíos a domicilio. Compra online con Mercado Pago.',
     url: '/',
     type: 'website',
-    images: [{ url: '/images/logo_huellitas.png', width: 512, height: 512, alt: 'Huellitas Petshop' }],
+    images: [{ url: '/images/logo_huellitas.png', width: 512, height: 410, alt: 'Huellitas Petshop' }],
   },
 };
 
@@ -156,12 +156,12 @@ const JSONLD_LOCAL_BUSINESS = {
 };
 
 const CATEGORIES: { value: CategorySlug; label: string; img: string }[] = [
-  { value: 'perros',     label: 'Perros',     img: '/images/categorias/perro-adulto.png' },
-  { value: 'cachorros',  label: 'Cachorros',  img: '/images/categorias/cachorro.png' },
-  { value: 'gatos',      label: 'Gatos',      img: '/images/categorias/gato-adulto.png' },
-  { value: 'gatitos',    label: 'Gatitos',    img: '/images/categorias/gatito.png' },
-  { value: 'granos',     label: 'Granos',     img: '/images/categorias/granos.png' },
-  { value: 'accesorios', label: 'Accesorios', img: '/images/categorias/accesorios.png' },
+  { value: 'perros',     label: 'Perros',     img: '/images/categorias/perro-adulto.webp' },
+  { value: 'cachorros',  label: 'Cachorros',  img: '/images/categorias/cachorro.webp' },
+  { value: 'gatos',      label: 'Gatos',      img: '/images/categorias/gato-adulto.webp' },
+  { value: 'gatitos',    label: 'Gatitos',    img: '/images/categorias/gatito.webp' },
+  { value: 'granos',     label: 'Granos',     img: '/images/categorias/granos.webp' },
+  { value: 'accesorios', label: 'Accesorios', img: '/images/categorias/accesorios.webp' },
 ];
 
 export default async function HomePage() {
@@ -287,10 +287,10 @@ export default async function HomePage() {
             </div>
             <div className={styles.lostPetsImageWrap}>
               <Image
-                src="/images/perro_perdido.jpg"
+                src="/images/perro_perdido.webp"
                 alt="Perro perdido - ayudanos a encontrarlo"
-                width={3633}
-                height={5460}
+                width={800}
+                height={1203}
                 className={styles.lostPetsImage}
                 sizes="(max-width: 768px) 100vw, 400px"
               />

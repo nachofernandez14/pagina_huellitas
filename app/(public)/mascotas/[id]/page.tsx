@@ -96,7 +96,6 @@ export default async function PetDetailPage({ params }: Props) {
                 width={600}
                 height={450}
                 style={{ width: '100%', height: 'auto', objectFit: 'cover', borderRadius: 'var(--radius)' }}
-                unoptimized
                 priority
               />
             ) : (

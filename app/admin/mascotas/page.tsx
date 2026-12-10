@@ -122,7 +122,6 @@ export default function AdminMascotasPage() {
                         width={48}
                         height={36}
                         style={{ objectFit: 'cover', borderRadius: '4px' }}
-                        unoptimized
                       />
                     ) : (
                       <div className={styles.noImg}>—</div>

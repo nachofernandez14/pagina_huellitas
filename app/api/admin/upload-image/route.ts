@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import sharp from 'sharp';
 import { requireAdmin } from '@/lib/auth';
 
 const BUCKET = 'productos';
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+// Las imágenes se sirven sin Image Optimization, así que se guardan ya achicadas.
+const MAX_SIDE = 1000;
+const WEBP_QUALITY = 82;
 
 const MAGIC_BYTES: Record<string, { bytes: number[]; ext: string; mime: string }> = {
   jpeg: { bytes: [0xFF, 0xD8, 0xFF], ext: 'jpg', mime: 'image/jpeg' },
@@ -47,11 +51,32 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'El archivo debe ser una imagen válida (JPG, PNG, WebP o GIF)' }, { status: 400 });
   }
 
-  const filename = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${format.ext}`;
+  // Achicar a MAX_SIDE px y pasar a WebP. Los GIF se suben tal cual para no perder la animación.
+  let body: ArrayBuffer | Buffer = bytes;
+  let ext = format.ext;
+  let mime = format.mime;
+  if (format.ext !== 'gif') {
+    try {
+      const optimized = await sharp(Buffer.from(bytes))
+        .rotate()
+        .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: WEBP_QUALITY })
+        .toBuffer();
+      if (optimized.length < bytes.byteLength) {
+        body = optimized;
+        ext = 'webp';
+        mime = 'image/webp';
+      }
+    } catch {
+      // Si sharp falla, se sube el original.
+    }
+  }
+
+  const filename = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
 
   const { error } = await admin.storage
     .from(BUCKET)
-    .upload(filename, bytes, { contentType: format.mime, upsert: false });
+    .upload(filename, body, { contentType: mime, upsert: false });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 

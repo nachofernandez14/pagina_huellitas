@@ -259,7 +259,6 @@ async function ProductDetailContent({ params }: Props) {
               fill
               sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) calc((100vw - 64px) / 2), (max-width: 1199px) calc((100vw - 104px) * 0.375), 411px"
               className={styles.img}
-              unoptimized={imageSrc.endsWith('.svg')}
               preload
             />
             {product.promo_label && (

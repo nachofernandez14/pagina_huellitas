@@ -7,12 +7,12 @@ import styles from './CategoryFilter.module.css';
 
 const CATEGORIES = [
   { value: '',           label: 'Todos',      img: null },
-  { value: 'perros',     label: 'Perros',     img: '/images/categorias/perro-adulto.png' },
-  { value: 'cachorros',  label: 'Cachorros',  img: '/images/categorias/cachorro.png' },
-  { value: 'gatos',      label: 'Gatos',      img: '/images/categorias/gato-adulto.png' },
-  { value: 'gatitos',    label: 'Gatitos',    img: '/images/categorias/gatito.png' },
-  { value: 'granos',     label: 'Granos',     img: '/images/categorias/granos.png' },
-  { value: 'accesorios', label: 'Accesorios', img: '/images/categorias/accesorios.png' },
+  { value: 'perros',     label: 'Perros',     img: '/images/categorias/perro-adulto.webp' },
+  { value: 'cachorros',  label: 'Cachorros',  img: '/images/categorias/cachorro.webp' },
+  { value: 'gatos',      label: 'Gatos',      img: '/images/categorias/gato-adulto.webp' },
+  { value: 'gatitos',    label: 'Gatitos',    img: '/images/categorias/gatito.webp' },
+  { value: 'granos',     label: 'Granos',     img: '/images/categorias/granos.webp' },
+  { value: 'accesorios', label: 'Accesorios', img: '/images/categorias/accesorios.webp' },
 ];
 
 export default function CategoryFilter() {

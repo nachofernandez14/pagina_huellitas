@@ -20,28 +20,28 @@ const CATEGORIES = [
 const PETS_NAV = { label: 'Mascotas Perdidas', href: '/mascotas' };
 
 const MARCAS_NAV = [
-  { nombre: 'Agility',       img: '/images/marcas/agility.png'        },
-  { nombre: 'Biomax',        img: '/images/marcas/biomax.jpeg'         },
-  { nombre: 'Canfeed',       img: '/images/marcas/canfeed.jpg'         },
-  { nombre: 'Cat Chow',      img: '/images/marcas/cat_chow.png'        },
-  { nombre: 'Dog Selection', img: '/images/marcas/dog_selection.png'   },
-  { nombre: 'Essential',     img: '/images/marcas/essential.png'       },
-  { nombre: 'Exact',         img: '/images/marcas/exact.jpg'           },
-  { nombre: 'Gati',          img: '/images/marcas/gati.jpg'            },
-  { nombre: 'Gooster',       img: '/images/marcas/gooster.png'         },
-  { nombre: 'Gran Campeón',  img: '/images/marcas/gran_campeon.jpg'    },
-  { nombre: 'Ken-L',         img: '/images/marcas/ken-l.jpg'           },
-  { nombre: 'Estampa',       img: '/images/marcas/logo-estampa3.jpg'   },
-  { nombre: 'Instinto',      img: '/images/marcas/Logo_instinto.png'   },
-  { nombre: 'Nutribon',      img: '/images/marcas/nutribon.jfif'       },
-  { nombre: 'Optimun',       img: '/images/marcas/optimun.jpg'         },
-  { nombre: 'Pedigree',      img: '/images/marcas/pedigree-logo.png'   },
-  { nombre: 'Sabrositos',    img: '/images/marcas/sabrositos.jfif'     },
-  { nombre: 'Sieger',        img: '/images/marcas/sieger.png'          },
-  { nombre: 'Upper',         img: '/images/marcas/upper.jpg'           },
-  { nombre: 'Vagoneta',      img: '/images/marcas/VAGONETA-LOGO.png'   },
-  { nombre: 'Voraz',         img: '/images/marcas/voraz.png'           },
-  { nombre: 'Whiskas',       img: '/images/marcas/whiskas.jpg'         },
+  { nombre: 'Agility',       img: '/images/marcas/agility.webp'        },
+  { nombre: 'Biomax',        img: '/images/marcas/biomax.webp'         },
+  { nombre: 'Canfeed',       img: '/images/marcas/canfeed.webp'         },
+  { nombre: 'Cat Chow',      img: '/images/marcas/cat_chow.webp'        },
+  { nombre: 'Dog Selection', img: '/images/marcas/dog_selection.webp'   },
+  { nombre: 'Essential',     img: '/images/marcas/essential.webp'       },
+  { nombre: 'Exact',         img: '/images/marcas/exact.webp'           },
+  { nombre: 'Gati',          img: '/images/marcas/gati.webp'            },
+  { nombre: 'Gooster',       img: '/images/marcas/gooster.webp'         },
+  { nombre: 'Gran Campeón',  img: '/images/marcas/gran_campeon.webp'    },
+  { nombre: 'Ken-L',         img: '/images/marcas/ken-l.webp'           },
+  { nombre: 'Estampa',       img: '/images/marcas/logo-estampa3.webp'   },
+  { nombre: 'Instinto',      img: '/images/marcas/Logo_instinto.webp'   },
+  { nombre: 'Nutribon',      img: '/images/marcas/nutribon.webp'       },
+  { nombre: 'Optimun',       img: '/images/marcas/optimun.webp'         },
+  { nombre: 'Pedigree',      img: '/images/marcas/pedigree-logo.webp'   },
+  { nombre: 'Sabrositos',    img: '/images/marcas/sabrositos.webp'     },
+  { nombre: 'Sieger',        img: '/images/marcas/sieger.webp'          },
+  { nombre: 'Upper',         img: '/images/marcas/upper.webp'           },
+  { nombre: 'Vagoneta',      img: '/images/marcas/VAGONETA-LOGO.webp'   },
+  { nombre: 'Voraz',         img: '/images/marcas/voraz.webp'           },
+  { nombre: 'Whiskas',       img: '/images/marcas/whiskas.webp'         },
 ];
 
 export default function Navbar() {
@@ -122,7 +122,7 @@ export default function Navbar() {
 
             {/* Logo */}
             <Link href="/" className={styles.logo}>
-              <Image src="/images/logo_huellitas.png" alt="Huellitas Petshop" width={72} height={72} sizes="72px" priority style={{ objectFit: 'contain' }} />
+              <Image src="/images/logo_huellitas.webp" alt="Huellitas Petshop" width={72} height={72} sizes="72px" priority style={{ objectFit: 'contain' }} />
               <span className={styles.brandName}>Huellitas<span className={styles.brandSub}>Petshop</span></span>
             </Link>
 
@@ -251,7 +251,6 @@ export default function Navbar() {
                           width={40}
                           height={40}
                           className={styles.marcaDropImg}
-                          unoptimized
                         />
                         <span className={styles.marcaDropName}>{m.nombre}</span>
                       </Link>

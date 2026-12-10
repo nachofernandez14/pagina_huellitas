@@ -23,7 +23,6 @@ export default function PetCard({ pet }: Props) {
             fill
             sizes="(max-width: 600px) 100vw, 300px"
             style={{ objectFit: 'cover' }}
-            unoptimized
           />
         ) : (
           <div className={styles.placeholder}>

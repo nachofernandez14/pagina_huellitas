@@ -15,21 +15,21 @@ interface Slide {
 
 const SLIDES: Slide[] = [
   {
-    src: '/images/c1.png',
+    src: '/images/c1.webp',
     alt: 'Perro y gato felices con productos de Huellitas Petshop',
     title: 'Bienvenidos a Huellitas',
     subtitle: 'Todo para tu mascota en un solo lugar',
     cta: { label: 'Ver productos', href: '/productos' },
   },
   {
-    src: '/images/c3.png',
+    src: '/images/c3.webp',
     alt: 'Interior de Huellitas Petshop con alimentos premium para mascotas',
     title: 'Alimentos premium',
     subtitle: 'Las mejores marcas al mejor precio',
     cta: { label: 'Ver alimentos', href: '/categoria/perros' },
   },
   {
-    src: '/images/c2.png',
+    src: '/images/c2.webp',
     alt: 'Accesorios para mascotas de Huellitas Petshop',
     title: 'Accesorios y más',
     subtitle: 'Todo lo que tu mascota necesita',

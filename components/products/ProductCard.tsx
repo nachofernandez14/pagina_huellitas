@@ -82,7 +82,6 @@ export default function ProductCard({ product, groupProducts, imageSizes, priori
           className={styles.img}
           priority={priority}
           loading={priority ? undefined : 'lazy'}
-          unoptimized={imgFailed}
           onError={() => {
             if (!imgFailed) {
               setImgSrc('/images/no-image.svg');

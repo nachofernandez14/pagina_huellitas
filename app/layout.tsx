@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     locale: 'es_AR',
     siteName: 'Huellitas Petshop',
     url: 'https://petshophuellitas.com',
-    images: [{ url: '/images/logo_huellitas.png', width: 512, height: 512, alt: 'Huellitas Petshop Mendoza' }],
+    images: [{ url: '/images/logo_huellitas.png', width: 512, height: 410, alt: 'Huellitas Petshop Mendoza' }],
   },
   twitter: {
     card: 'summary_large_image',
